@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Устройство Звездочёта</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Тот же инженерный лист, что у «Обсерватории»; акцент — жёлтая звезда «Звездочёта», приглушённая до охры */
+:root {
+  --bg: #f2f3ef; --card: #fbfbf8; --ink: #1d2330; --muted: #5c6472; --line: #b9beb6; --soft: #e4e6df;
+  --accent: #8f6a00; --accent-soft: #f6ecc9;
+  --sans: "Golos Text", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #14171c; --card: #1c2027; --ink: #e3e6ea; --muted: #9aa2ae; --line: #3c4350; --soft: #262b33;
+  --accent: #e2b93f; --accent-soft: #383017; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #14171c; --card: #1c2027; --ink: #e3e6ea; --muted: #9aa2ae; --line: #3c4350; --soft: #262b33;
+  --accent: #e2b93f; --accent-soft: #383017; color-scheme: dark }
+
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--sans); }
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; font-weight: 700; text-wrap: balance; }
+h2 { font-size: 21px; margin: 0 0 6px; font-weight: 700; text-wrap: balance; }
+h3 { font-size: 15px; margin: 0; font-weight: 600; }
+p { margin: 0; max-width: 72ch; }
+.lead { color: var(--muted); max-width: 76ch; }
+section { display: grid; gap: 14px; margin-top: 44px; }
+.eyebrow { font: 600 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+code { font-family: var(--mono); font-size: .86em; }
+figure { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 6px; }
+.scroll { overflow-x: auto; }
+figure svg { display: block; width: 100%; min-width: 760px; height: auto; color: var(--ink); font-family: var(--sans); }
+figcaption { padding: 10px 16px 14px; color: var(--muted); font-size: 13.5px; border-top: 1px solid var(--soft); }
+
+.bx { fill: var(--card); stroke: var(--ink); stroke-width: 1.2; }
+.chip { fill: var(--soft); stroke: var(--line); stroke-width: 1; }
+.chip-acc { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+.encl { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 6 5; }
+.ln { stroke: var(--ink); stroke-width: 1.3; fill: none; }
+.ln-acc { stroke: var(--accent); stroke-width: 1.5; fill: none; }
+.ln-weak { stroke: var(--muted); stroke-width: 1.3; fill: none; stroke-dasharray: 5 4; }
+.t { fill: var(--ink); font-size: 12px; }
+.tb { fill: var(--ink); font-size: 13.5px; font-weight: 600; }
+.ts { fill: var(--muted); font-size: 11px; }
+.tm { fill: var(--muted); font-size: 11px; font-family: var(--mono); }
+.ta { fill: var(--accent); font-size: 11.5px; font-weight: 600; }
+.head { fill: var(--ink); }
+.head-acc { fill: var(--accent); }
+
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.tbl { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 6px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--soft); }
+th { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .03em; }
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+
+.layers { display: grid; }
+.layer { display: grid; grid-template-columns: 170px minmax(0, 1fr) minmax(0, 300px); gap: 16px; background: var(--card);
+  border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; }
+.layer .name { display: grid; gap: 4px; align-content: start; }
+.layer .name h3 { font-size: 16px; }
+.layer .size { font: 12px var(--mono); color: var(--muted); }
+.layer .rule { font-size: 13px; color: var(--muted); }
+.layer ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; font-size: 14px; }
+.layer li code { color: var(--ink); font-weight: 600; }
+.vs { border-left: 2px solid var(--accent); padding-left: 12px; display: grid; gap: 4px; align-content: start; font-size: 13px; color: var(--muted); }
+.vs b { color: var(--ink); font-weight: 600; font-size: 12px; letter-spacing: .02em; }
+.down { text-align: center; color: var(--muted); font: 12px var(--mono); padding: 4px 0; }
+.note { background: var(--accent-soft); border-radius: 6px; padding: 12px 14px; font-size: 14px; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; display: grid; gap: 6px; align-content: start; min-width: 0; font-size: 14px; }
+.card.weak { border-style: dashed; }
+.card h3 span { font: 12px var(--mono); color: var(--muted); font-weight: 400; }
+
+@media (max-width: 760px) {
+  .layer { grid-template-columns: 1fr; gap: 10px; }
+  h1 { font-size: 25px; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="eyebrow">Звездочёт · Tools/AutotestWeb + Tools/LegacyTest · 12.11.2026</div>
+  <h1>Как устроен «Звездочёт»: стенд, пакет для коллег и тест изнутри</h1>
+  <p class="lead">«Звездочёт» — первая, рабочая версия: веб-страница и прогон на одном компьютере, без отдельного сервера и без сети.
+    Покрывает 71 тест АРМ и 18 тестов BIO. Развивается дальше, но новое строится в «Обсерватории».</p>
+
+  <!-- ───────────── 1. Стенд ───────────── -->
+  <section>
+    <div class="eyebrow">Схема 1 · один компьютер</div>
+    <h2>Страница, прогон и тесты живут на стенде</h2>
+    <p>Сервер «Звездочёта» слушает только <code>127.0.0.1</code>: страницу открывают на самом стенде. Всё, что он показывает, он читает
+      из файлов папки <code>LegacyTest</code> — отдельной базы у него нет.</p>
+    <figure>
+      <div class="scroll">
+      <svg viewBox="0 0 1000 690" role="img" aria-label="Звездочёт на одном компьютере: браузер обращается к серверу на 127.0.0.1:8080; сервер читает файлы LegacyTest, запускает тесты по одному отдельными процессами под сторожами, тесты через abd_common щёлкают в АБД и сверяют PostgreSQL">
+        <defs>
+          <marker id="z1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="head"/></marker>
+          <marker id="z2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="head-acc"/></marker>
+        </defs>
+        <rect class="encl" x="10" y="10" width="980" height="670" rx="8"/>
+        <text class="ts" x="26" y="30">Компьютер-стенд: открытый сеанс пользователя, без прав администратора</text>
+
+        <!-- браузер -->
+        <rect class="bx" x="26" y="48" width="200" height="74" rx="5"/>
+        <text class="tb" x="42" y="74">Браузер на стенде</text>
+        <text class="tm" x="42" y="94">127.0.0.1:8080</text>
+        <text class="ts" x="42" y="111">запросы с других сайтов — отказ</text>
+        <line class="ln" x1="226" y1="85" x2="272" y2="85" marker-end="url(#z1)"/>
+        <text class="ts" x="232" y="77">~30 адр.</text>
+
+        <!-- сервер -->
+        <rect class="bx" x="274" y="40" width="700" height="190" rx="6"/>
+        <text class="tb" x="290" y="64">Сервер «Звездочёта»</text>
+        <text class="tm" x="430" y="64">AutotestWeb/server.py · порты 8080–8082</text>
+        <rect class="chip-acc" x="290" y="78" width="104" height="34" rx="4"/><text class="t" x="342" y="100" text-anchor="middle">Запуск</text>
+        <rect class="chip" x="402" y="78" width="104" height="34" rx="4"/><text class="t" x="454" y="100" text-anchor="middle">Покрытие</text>
+        <rect class="chip" x="514" y="78" width="104" height="34" rx="4"/><text class="t" x="566" y="100" text-anchor="middle">Прогоны</text>
+        <rect class="chip" x="626" y="78" width="104" height="34" rx="4"/><text class="t" x="678" y="100" text-anchor="middle">Ошибки</text>
+        <rect class="chip" x="738" y="78" width="104" height="34" rx="4"/><text class="t" x="790" y="100" text-anchor="middle">Стенд</text>
+        <rect class="chip" x="850" y="78" width="108" height="34" rx="4"/><text class="t" x="904" y="100" text-anchor="middle">Новые тесты</text>
+        <text class="ts" x="290" y="134">модули:</text>
+        <rect class="chip" x="290" y="142" width="128" height="72" rx="4"/>
+        <text class="tm" x="300" y="160">checks.py</text><text class="ts" x="300" y="178">требования</text><text class="ts" x="300" y="193">к запуску: АБД, ЦСО,</text><text class="ts" x="300" y="207">база, пароли</text>
+        <rect class="chip-acc" x="426" y="142" width="128" height="72" rx="4"/>
+        <text class="tm" x="436" y="160">runner.py</text><text class="ts" x="436" y="178">очередь, пауза,</text><text class="ts" x="436" y="193">сброс, угол экрана,</text><text class="ts" x="436" y="207">живой лог</text>
+        <rect class="chip" x="562" y="142" width="128" height="72" rx="4"/>
+        <text class="tm" x="572" y="160">sources.py</text><text class="ts" x="572" y="178">читает каталог,</text><text class="ts" x="572" y="193">журналы, покрытие,</text><text class="ts" x="572" y="207">реестр</text>
+        <rect class="chip" x="698" y="142" width="128" height="72" rx="4"/>
+        <text class="tm" x="708" y="160">journals.py</text><text class="ts" x="708" y="178">архив по месяцам,</text><text class="ts" x="708" y="193">место на диске</text>
+        <rect class="chip" x="834" y="142" width="124" height="72" rx="4"/>
+        <text class="tm" x="844" y="160">package.py</text><text class="tm" x="844" y="176">update.py</text><text class="ts" x="844" y="193">пакет и обновление</text><text class="ts" x="844" y="207">— схема 2</text>
+
+        <!-- внешние, справа сверху не помещаются — слева -->
+        <rect class="bx" x="26" y="160" width="200" height="70" rx="5"/>
+        <text class="tb" x="42" y="185">Redmine</text>
+        <text class="ts" x="42" y="204">статусы и версии задач</text>
+        <text class="ts" x="42" y="220">только чтение, раз в час</text>
+        <line class="ln-weak" x1="272" y1="195" x2="228" y2="195" marker-end="url(#z1)"/>
+        <text class="ts" x="232" y="187">GET</text>
+
+        <!-- файлы LegacyTest -->
+        <rect class="bx" x="26" y="290" width="300" height="250" rx="6"/>
+        <text class="tb" x="42" y="314">Файлы Tools/LegacyTest</text>
+        <text class="ts" x="42" y="332">вместо базы данных</text>
+        <text class="tm" x="42" y="356">Тесты/*.py</text><text class="ts" x="182" y="356">каталог: ABOUT, CASES</text>
+        <text class="tm" x="42" y="378">Состав прогона.txt</text><text class="ts" x="182" y="378">общий прогон</text>
+        <text class="tm" x="42" y="400">known_errors.json</text><text class="ts" x="182" y="400">реестр, не в Git</text>
+        <text class="tm" x="42" y="422">Автотесты - что</text><text class="ts" x="182" y="422">покрытие</text>
+        <text class="tm" x="42" y="436">чем покрыто.md</text>
+        <text class="tm" x="42" y="458">Логи прогона/</text><text class="ts" x="182" y="458">история = журналы</text>
+        <text class="tm" x="42" y="472">Архив/ГГГГ-ММ.zip</text>
+        <text class="tm" x="42" y="494">settings.ini</text><text class="ts" x="182" y="494">папка АРМ, база</text>
+        <text class="ts" x="42" y="522">пароли — только в окружении Windows</text>
+
+        <path class="ln" d="M300,288 L300,256 L620,256 L620,232" marker-start="url(#z1)" marker-end="url(#z1)"/>
+        <text class="ts" x="330" y="272">читает каталог, историю, покрытие</text>
+        <text class="ts" x="330" y="285">пишет реестр, состав, настройки</text>
+
+        <!-- прогон -->
+        <rect class="bx" x="370" y="290" width="604" height="140" rx="6"/>
+        <text class="tb" x="386" y="314">Прогон — по одному тесту</text>
+        <text class="ts" x="958" y="314" text-anchor="end">так же — run_all.py и agent_run.py из командной строки</text>
+        <rect class="chip-acc" x="386" y="328" width="176" height="86" rx="4"/>
+        <text class="t" x="398" y="348">процесс теста</text>
+        <text class="tm" x="398" y="366">py -u тест.py</text>
+        <text class="ts" x="398" y="384">AUTOTEST_RUN_DIR — журнал</text>
+        <text class="ts" x="398" y="400">AUTOTEST_STOP_FILE — сброс</text>
+        <rect class="chip" x="572" y="328" width="190" height="86" rx="4"/>
+        <text class="t" x="584" y="348">сторожа</text>
+        <text class="ts" x="584" y="366">hang_watch: лимит, тишина 5 мин,</text>
+        <text class="ts" x="584" y="381">АБД не отвечает 60 с</text>
+        <text class="ts" x="584" y="396">cso_guard: ЦСО закрылся —</text>
+        <text class="ts" x="584" y="411">тест заморожен, ЦСО поднят</text>
+        <rect class="chip" x="772" y="328" width="186" height="86" rx="4"/>
+        <text class="t" x="784" y="348">в конце</text>
+        <text class="tm" x="784" y="366">cleanup_test_data.py</text>
+        <text class="ts" x="784" y="384">итог по реестру,</text>
+        <text class="ts" x="784" y="400">отчёт, полоса хода у края</text>
+        <line class="ln" x1="700" y1="232" x2="700" y2="288" marker-end="url(#z1)"/>
+        <text class="ts" x="708" y="264">запуск, пауза, сброс</text>
+        <line class="ln-weak" x1="860" y1="288" x2="860" y2="234" marker-end="url(#z1)"/>
+        <text class="ts" x="868" y="264">вывод теста</text>
+        <line class="ln-weak" x1="384" y1="420" x2="330" y2="470" marker-end="url(#z1)"/>
+        <text class="ts" x="336" y="500">журнал</text>
+
+        <!-- нижний ряд -->
+        <rect class="bx" x="370" y="596" width="190" height="68" rx="6"/>
+        <text class="tb" x="386" y="622">АБД «Орион Про»</text>
+        <text class="ts" x="386" y="642">окна Delphi</text>
+        <rect class="bx" x="580" y="596" width="190" height="68" rx="6"/>
+        <text class="tb" x="596" y="622">PostgreSQL</text>
+        <text class="ts" x="596" y="642">база стенда</text>
+        <rect class="bx" x="790" y="596" width="184" height="68" rx="6"/>
+        <text class="tb" x="806" y="622">ЦСО</text>
+        <text class="ts" x="806" y="642">без ключа — 4 ч демо</text>
+        <line class="ln" x1="440" y1="416" x2="440" y2="594" marker-end="url(#z1)"/>
+        <text class="ts" x="448" y="530">мышь, клавиатура</text>
+        <text class="ts" x="448" y="545">через abd_common</text>
+        <path class="ln" d="M520,416 L520,575 L670,575 L670,594" marker-end="url(#z1)"/>
+        <text class="ts" x="530" y="568">psql: сверка</text>
+        <path class="ln" d="M740,416 L740,560 L880,560 L880,594" marker-end="url(#z1)"/>
+        <text class="ts" x="750" y="552">перезапуск ЦСО</text>
+
+        <!-- BIO -->
+        <rect class="chip-acc" x="26" y="580" width="300" height="84" rx="6"/>
+        <text class="tb" x="42" y="604">«Звездочёт BIO» рядом</text>
+        <text class="ts" x="42" y="624">тот же код, zvezdochet-bio.cmd, порты 8090–8092,</text>
+        <text class="ts" x="42" y="640">папка BAProgTest: BAProg, BAServer, прибор;</text>
+        <text class="ts" x="42" y="656">два «Звездочёта» одновременно не гоняют тесты</text>
+      </svg>
+      </div>
+      <figcaption>Сервер «Звездочёта» сам запускает тесты: страница, очередь и прогон — одна программа на стенде. История — это сами журналы
+        в «Логах прогона», а не отдельная база; поэтому её нельзя собрать с нескольких компьютеров.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ───────────── 2. Пакет ───────────── -->
+  <section>
+    <div class="eyebrow">Схема 2 · коллеги</div>
+    <h2>Пакет для отправки: тесты уезжают, результаты остаются у получателя</h2>
+    <p>У коллеги нет GitLab и интернета, поэтому «Звездочёт» собирает один zip со всем нужным. Обратного пути у результатов нет:
+      прогоны коллеги видны только на его компьютере.</p>
+    <figure>
+      <div class="scroll">
+      <svg viewBox="0 0 1000 330" role="img" aria-label="Пакет: на компьютере тестировщика Звездочёт собирает zip с тестами, их импортами, самим Звездочётом, библиотеками и установщиком Python; коллега ставит его через Установить.cmd и обновляет через Обновить.cmd; результаты обратно не возвращаются">
+        <defs>
+          <marker id="p1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="head"/></marker>
+          <marker id="p2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="head-acc"/></marker>
+        </defs>
+        <rect class="bx" x="20" y="30" width="260" height="270" rx="6"/>
+        <text class="tb" x="36" y="56">Компьютер тестировщика</text>
+        <text class="ts" x="36" y="78">«Запуск» → отметить тесты →</text>
+        <text class="ts" x="36" y="94">«Собрать пакет из выбранных»</text>
+        <text class="ts" x="36" y="122">тесты берутся из рабочей</text>
+        <text class="ts" x="36" y="138">копии Git; импорты находятся</text>
+        <text class="ts" x="36" y="154">по коду, без запуска</text>
+        <text class="ts" x="36" y="182">библиотеки и Python скачиваются</text>
+        <text class="ts" x="36" y="198">один раз, дальше — из кэша</text>
+        <text class="ts" x="36" y="226">пароль нашёлся в файлах —</text>
+        <text class="ts" x="36" y="242">пакет не собирается</text>
+
+        <line class="ln-acc" x1="282" y1="165" x2="358" y2="165" marker-end="url(#p2)"/>
+        <text class="ta" x="288" y="157">zip</text>
+
+        <rect class="chip-acc" x="360" y="30" width="300" height="270" rx="6"/>
+        <text class="tb" x="376" y="56">Звездочёт ГГГГ-ММ-ДД ЧЧ-ММ.zip</text>
+        <text class="t" x="376" y="84">выбранные тесты и всё, что они импортируют</text>
+        <text class="t" x="376" y="106">сам «Звездочёт», run_all, уборка, сторожа</text>
+        <text class="t" x="376" y="128">реестр известных ошибок</text>
+        <text class="t" x="376" y="150">журналы этих тестов — история отправителя</text>
+        <text class="t" x="376" y="172">wheel-библиотеки под Python 3.12 x86</text>
+        <text class="t" x="376" y="194">установщик Python 3.12.10 с проверкой подписи</text>
+        <text class="t" x="376" y="216">«ТестовыеФайлы», если нужны тестам</text>
+        <text class="tm" x="376" y="244">Установить.cmd · Обновить.cmd</text>
+        <text class="tm" x="376" y="260">Как запустить.txt</text>
+        <text class="ts" x="376" y="284">нет: settings.ini, state, покрытия</text>
+
+        <line class="ln-acc" x1="662" y1="165" x2="738" y2="165" marker-end="url(#p2)"/>
+        <text class="ta" x="668" y="157">флешка,</text><text class="ta" x="668" y="183">папка</text>
+
+        <rect class="bx" x="740" y="30" width="240" height="270" rx="6"/>
+        <text class="tb" x="756" y="56">Компьютер коллеги</text>
+        <text class="ts" x="756" y="78">без GitLab и интернета</text>
+        <text class="t" x="756" y="106">Установить.cmd</text>
+        <text class="ts" x="756" y="122">Python для себя, без прав</text>
+        <text class="ts" x="756" y="138">администратора; ярлык</text>
+        <text class="t" x="756" y="166">Обновить.cmd</text>
+        <text class="ts" x="756" y="182">код заменяется, журналы,</text>
+        <text class="ts" x="756" y="198">настройки и state остаются;</text>
+        <text class="ts" x="756" y="214">реестр сливается по трём</text>
+        <text class="ts" x="756" y="230">версиям, главнее — местный</text>
+        <text class="ts" x="756" y="258">свой «Звездочёт», своя</text>
+        <text class="ts" x="756" y="274">история и свой реестр</text>
+
+        <path class="ln-weak" d="M860,302 L860,318 L150,318 L150,302"/>
+        <text class="ts" x="505" y="314" text-anchor="middle">обратно результаты не идут — у тестировщика их не видно</text>
+      </svg>
+      </div>
+      <figcaption>Пакет закрывает «запустить у коллеги без доступа», но не «видеть всех вместе»: у каждого получателя своя отдельная
+        история. Это и стало одной из причин строить «Обсерваторию» с сервером, куда стенды сами отдают архивы.</figcaption>
+    </figure>
+
+    <div class="cols">
+      <div class="card weak">
+        <h3>Центр на 10 стендов <span>· не делается</span></h3>
+        <p>Был задуман как надстройка над «Звездочётом» (<code>ТЗ - центр и 10 стендов.md</code>). 09.11.2026 выбран другой путь —
+          новая платформа «Обсерватория»; ТЗ центра оставлено для справки.</p>
+      </div>
+      <div class="card">
+        <h3>Запуск без страницы</h3>
+        <p><code>run_all.py</code> — весь состав или выбранные тесты со сводкой; <code>agent_run.py</code> — прогон для ИИ-агента с остановкой
+          по Ctrl+Shift+F12. Итог считают тем же правилом, что и страница.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── 3. Тест изнутри ───────────── -->
+  <section>
+    <div class="eyebrow">Схема 3 · внутри теста</div>
+    <h2>Тест, тематические модули и одна большая обвязка</h2>
+    <p>Слоёв как в «Обсерватории» нет: тест — отдельный скрипт, он опирается на тематические модули и на <code>abd_common.py</code>,
+      где вместе лежат и знание экранов, и работа с Windows, и база. В правой колонке — где то же самое лежит в «Обсерватории».</p>
+
+    <div class="layers">
+      <div class="layer">
+        <div class="name"><h3>Тест-скрипт</h3><span class="size">Тесты/smoke*.py, reg_*.py<br>71 файл · ~20,5 тыс. строк</span></div>
+        <div>
+          <p class="rule">Запускается сам по себе: <code>py -3.12-32 тест.py</code>. Внутри — сценарий, проверки, уборка в <code>finally</code>.</p>
+          <ul>
+            <li>в начале файла — <code>ABOUT</code>, <code>CASES</code>, <code>REQUIRES</code>, <code>TIMEOUT_MIN</code>, <code>AUTHOR</code></li>
+            <li>порядок общего прогона — <code>Состав прогона.txt</code></li>
+            <li>длинные тесты разбиты на части (<code>…_admin.py</code>, <code>…_bureau.py</code>), полный оставлен для отладки</li>
+          </ul>
+        </div>
+        <div class="vs"><b>в «Обсерватории»</b><span>тест — функция pytest; проверки, факты и снимки даёт модуль платформы, окно и ОС тест не видит</span></div>
+      </div>
+      <div class="down">↓ импортирует</div>
+      <div class="layer">
+        <div class="name"><h3>Тематические модули</h3><span class="size">Тесты/test_support/<br>32 модуля · ~6,6 тыс. строк</span></div>
+        <div>
+          <p class="rule">Общие части тестов одной темы. Тут же — сторожа и настройки стенда.</p>
+          <ul>
+            <li><code>visitor_*.py</code> — посетитель: поля, документы, жизненный цикл, шаблоны</li>
+            <li><code>person_car_*.py</code>, <code>level_rights.py</code>, <code>program_modules.py</code>, <code>access_points.py</code></li>
+            <li><code>hang_watch.py</code>, <code>cso_guard.py</code>, <code>abd_gdi.py</code>, <code>stand_settings.py</code></li>
+            <li>47 самопроверок <code>test_*_unit.py</code> — без АБД и без щелчков</li>
+          </ul>
+        </div>
+        <div class="vs"><b>в «Обсерватории»</b><span>шаги (<code>steps/</code>) — только повторяющиеся операции; сторожа и настройки — в платформе, не рядом с тестами</span></div>
+      </div>
+      <div class="down">↓ импортирует</div>
+      <div class="layer">
+        <div class="name"><h3>abd_common.py</h3><span class="size">6,1 тыс. строк<br>234 функции и класса</span></div>
+        <div>
+          <p class="rule">Всё общее в одном файле, разделы — по экранам и по видам работы.</p>
+          <ul>
+            <li>настройки, координаты окна, раскладка клавиатуры, снимки, учёт времени</li>
+            <li>окна процесса АБД, поиск элементов по соседям, вкладка «Ключи», список сотрудников и фильтры</li>
+            <li>страница «Автомобили», справочники, фото, привязки, статусы сотрудника</li>
+            <li>база через psql, создание и уборка записей</li>
+          </ul>
+        </div>
+        <div class="vs"><b>в «Обсерватории»</b><span>разложено по слоям: экраны — <code>pages/</code>, окна Delphi — <code>elements/</code>, база — <code>checks/</code>, ОС — только <code>driver/</code></span></div>
+      </div>
+      <div class="down">↓ вызывает</div>
+      <div class="layer">
+        <div class="name"><h3>Библиотеки и программы</h3><span class="size">pywinauto (win32), pywin32, psql</span></div>
+        <div>
+          <p class="rule">К Windows обращаются и <code>abd_common</code>, и модули <code>test_support</code>, и сам сервер «Звездочёта».</p>
+          <ul>
+            <li>окна, щелчки, ввод — pywinauto и win32</li>
+            <li>процессы ЦСО, заморозка теста, горячая клавиша остановки — напрямую через Windows</li>
+            <li>сверка с базой — <code>psql.exe</code> из папки АРМ</li>
+          </ul>
+        </div>
+        <div class="vs"><b>в «Обсерватории»</b><span>об ОС знает только драйвер: переход на Linux меняет один пакет, а не каждый тест</span></div>
+      </div>
+    </div>
+
+    <p class="note">«Звездочёт» продолжает работать параллельно с «Обсерваторией» без срока. Перенесённый тест из него не снимается;
+      правится он, только если изменились правила продукта или условия теста.</p>
+  </section>
+</div>
+</body>
+</html>

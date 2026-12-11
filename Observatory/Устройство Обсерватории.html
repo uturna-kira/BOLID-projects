@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Устройство Обсерватории</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Схема как инженерный лист: тонкие линии, медный акцент — то, что появится; моноширинный — имена из кода */
+:root {
+  --bg: #f2f3ef; --card: #fbfbf8; --ink: #1d2330; --muted: #5c6472; --line: #b9beb6; --soft: #e4e6df;
+  --accent: #a8521c; --accent-soft: #f4e3d6;
+  --sans: "Golos Text", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #14171c; --card: #1c2027; --ink: #e3e6ea; --muted: #9aa2ae; --line: #3c4350; --soft: #262b33;
+  --accent: #e39361; --accent-soft: #3a2a20; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #14171c; --card: #1c2027; --ink: #e3e6ea; --muted: #9aa2ae; --line: #3c4350; --soft: #262b33;
+  --accent: #e39361; --accent-soft: #3a2a20; color-scheme: dark }
+
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--sans); }
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; font-weight: 700; text-wrap: balance; }
+h2 { font-size: 21px; margin: 0 0 6px; font-weight: 700; text-wrap: balance; }
+h3 { font-size: 15px; margin: 0; font-weight: 600; }
+p { margin: 0; max-width: 72ch; }
+.lead { color: var(--muted); max-width: 76ch; }
+section { display: grid; gap: 14px; margin-top: 44px; }
+.eyebrow { font: 600 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+code, .mono { font-family: var(--mono); font-size: .86em; }
+figure { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 6px; }
+.scroll { overflow-x: auto; }
+figure svg { display: block; width: 100%; min-width: 760px; height: auto; color: var(--ink); font-family: var(--sans); }
+figcaption { padding: 10px 16px 14px; color: var(--muted); font-size: 13.5px; border-top: 1px solid var(--soft); }
+
+/* элементы SVG */
+.bx { fill: var(--card); stroke: var(--ink); stroke-width: 1.2; }
+.chip { fill: var(--soft); stroke: var(--line); stroke-width: 1; }
+.chip-new { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+.encl { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 6 5; }
+.ln { stroke: var(--ink); stroke-width: 1.3; fill: none; }
+.ln-new { stroke: var(--accent); stroke-width: 1.5; fill: none; }
+.ln-weak { stroke: var(--muted); stroke-width: 1.3; fill: none; stroke-dasharray: 5 4; }
+.t { fill: var(--ink); font-size: 12px; }
+.tb { fill: var(--ink); font-size: 13.5px; font-weight: 600; }
+.ts { fill: var(--muted); font-size: 11px; }
+.tm { fill: var(--muted); font-size: 11px; font-family: var(--mono); }
+.ta { fill: var(--accent); font-size: 11.5px; font-weight: 600; }
+.head { fill: var(--ink); }
+.head-new { fill: var(--accent); }
+
+/* таблица обмена */
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.tbl { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 6px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--soft); }
+th { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .03em; }
+tr:last-child td { border-bottom: 0; }
+td.n { font: 600 13px var(--mono); color: var(--accent); white-space: nowrap; }
+
+/* этапы */
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.step { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; display: grid; gap: 4px; align-content: start; min-width: 0; }
+.step b { font: 600 12px var(--mono); color: var(--accent); }
+.step span { font-size: 13.5px; }
+.step.now { border-color: var(--ink); }
+
+/* слои */
+.layers { display: grid; gap: 0; }
+.layer { display: grid; grid-template-columns: 170px minmax(0, 1fr) minmax(0, 300px); gap: 16px; background: var(--card);
+  border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; }
+.layer .name { display: grid; gap: 4px; align-content: start; }
+.layer .name h3 { font-size: 16px; }
+.layer .size { font: 12px var(--mono); color: var(--muted); }
+.layer .rule { font-size: 13px; color: var(--muted); }
+.layer ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; font-size: 14px; }
+.layer li code { color: var(--ink); font-weight: 600; }
+.trace { border-left: 2px solid var(--accent); padding-left: 12px; display: grid; gap: 4px; align-content: start; font-size: 13px; color: var(--muted); }
+.trace code { color: var(--ink); font-size: 12px; overflow-wrap: anywhere; }
+.down { text-align: center; color: var(--muted); font: 12px var(--mono); padding: 4px 0; }
+.side { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 12px; }
+.side .layer { grid-template-columns: 1fr; gap: 8px; border-style: dashed; }
+.note { background: var(--accent-soft); border-radius: 6px; padding: 12px 14px; font-size: 14px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--muted); }
+.legend i { display: inline-block; width: 22px; height: 12px; vertical-align: -1px; margin-right: 6px; border-radius: 2px; }
+.legend .lnew { background: var(--accent-soft); border: 1px solid var(--accent); }
+.legend .lnow { background: var(--soft); border: 1px solid var(--line); }
+.legend .lweak { border-top: 2px dashed var(--muted); height: 0; width: 22px; vertical-align: 3px; border-radius: 0; }
+
+@media (max-width: 760px) {
+  .layer { grid-template-columns: 1fr; gap: 10px; }
+  h1 { font-size: 25px; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="eyebrow">Обсерватория · ветка observatory · 12.11.2026</div>
+  <h1>Как устроена «Обсерватория»: сейчас, на 10 ВМ и внутри теста</h1>
+  <p class="lead">Сейчас идёт этап 2: сервер, агент и прогон работают на одном компьютере тестировщика, перенесено 26 тестов АБД.
+    Ниже три схемы: что с чем обменивается сегодня, что добавится к 10 ВМ и как устроена библиотека тестов, одинаковая на любом стенде.</p>
+
+  <!-- ───────────── 1. Сейчас ───────────── -->
+  <section>
+    <div class="eyebrow">Схема 1 · сейчас</div>
+    <h2>Один компьютер — и сервер, и единственный стенд</h2>
+    <p>Сервер не запускает тесты: агент сам спрашивает его каждые 5 секунд, получает задание и запускает тот же прогон, что человек
+      запускает вручную. Результат возвращается одним архивом.</p>
+    <figure>
+      <div class="scroll">
+      <svg viewBox="0 0 1000 700" role="img" aria-label="Сейчас: на компьютере тестировщика работают сервер, агент и прогон; агент обменивается с сервером четырьмя запросами, прогон щёлкает в АБД и сверяет базу PostgreSQL">
+        <defs>
+          <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="head"/></marker>
+        </defs>
+        <!-- граница компьютера -->
+        <rect class="encl" x="250" y="10" width="740" height="680" rx="8"/>
+        <text class="ts" x="266" y="30">Компьютер тестировщика — сервер и стенд одновременно</text>
+
+        <!-- слева -->
+        <rect class="bx" x="20" y="60" width="200" height="64" rx="5"/>
+        <text class="tb" x="36" y="86">Браузер</text>
+        <text class="ts" x="36" y="106">тестировщик, коллеги</text>
+        <line class="ln" x1="220" y1="96" x2="268" y2="96" marker-end="url(#a1)"/>
+        <text class="ts" x="226" y="88">HTTP</text>
+
+        <rect class="bx" x="20" y="160" width="200" height="64" rx="5"/>
+        <text class="tb" x="36" y="186">Резервная копия</text>
+        <text class="ts" x="36" y="206">другой диск или сеть</text>
+        <line class="ln" x1="268" y1="192" x2="222" y2="192" marker-end="url(#a1)"/>
+        <text class="ts" x="226" y="184">сутки</text>
+
+
+        <!-- сервер -->
+        <rect class="bx" x="270" y="48" width="700" height="166" rx="6"/>
+        <text class="tb" x="286" y="72">Сервер</text>
+        <text class="tm" x="340" y="72">obs server · порт 8095</text>
+        <text class="ts" x="954" y="72" text-anchor="end">страницы — по-русски, без входа</text>
+        <rect class="chip" x="286" y="86" width="126" height="40" rx="4"/><text class="t" x="349" y="111" text-anchor="middle">Стенды и прогоны</text>
+        <rect class="chip" x="420" y="86" width="126" height="40" rx="4"/><text class="t" x="483" y="111" text-anchor="middle">Запуск</text>
+        <rect class="chip" x="554" y="86" width="126" height="40" rx="4"/><text class="t" x="617" y="111" text-anchor="middle">Статистика</text>
+        <rect class="chip" x="688" y="86" width="126" height="40" rx="4"/><text class="t" x="751" y="111" text-anchor="middle">Реестр ошибок</text>
+        <rect class="chip" x="822" y="86" width="132" height="40" rx="4"/><text class="t" x="888" y="111" text-anchor="middle">Покрытие</text>
+        <rect class="chip" x="286" y="136" width="260" height="62" rx="4"/>
+        <text class="tm" x="298" y="158">obs.sqlite</text>
+        <text class="ts" x="298" y="176">стенды, очередь заданий, история,</text>
+        <text class="ts" x="298" y="191">каталог тестов с метаданными</text>
+        <rect class="chip" x="554" y="136" width="192" height="62" rx="4"/>
+        <text class="t" x="566" y="158">Архивы прогонов</text>
+        <text class="ts" x="566" y="176">факты, журналы, снимки —</text>
+        <text class="ts" x="566" y="191">не меняются никогда</text>
+        <rect class="chip" x="754" y="136" width="200" height="62" rx="4"/>
+        <text class="t" x="766" y="158">Главный реестр ошибок</text>
+        <text class="ts" x="766" y="176">правка — по паролю</text>
+        <text class="ts" x="766" y="191">администратора</text>
+
+        <!-- агент -->
+        <rect class="bx" x="270" y="292" width="320" height="94" rx="6"/>
+        <text class="tb" x="286" y="316">Агент</text>
+        <text class="tm" x="336" y="316">obs agent</text>
+        <text class="ts" x="286" y="338">сам обращается к серверу раз в 5 с</text>
+        <text class="ts" x="286" y="356">без сервера: прогоны идут, архивы копятся</text>
+        <text class="ts" x="286" y="374">и уходят, когда связь вернётся</text>
+
+        <!-- обмен агент — сервер -->
+        <line class="ln" x1="296" y1="290" x2="296" y2="217" marker-end="url(#a1)"/><text class="ta" x="302" y="258">① на связи</text>
+        <line class="ln" x1="378" y1="216" x2="378" y2="289" marker-end="url(#a1)"/><text class="ta" x="384" y="258">② задание</text>
+        <line class="ln" x1="460" y1="290" x2="460" y2="217" marker-end="url(#a1)"/><text class="ta" x="466" y="258">③ архив</text>
+        <line class="ln" x1="532" y1="216" x2="532" y2="289" marker-end="url(#a1)"/><text class="ta" x="538" y="258">④ реестр</text>
+
+        <!-- вручную -->
+        <rect class="bx" x="650" y="292" width="320" height="94" rx="6"/>
+        <text class="tb" x="666" y="316">Вручную на стенде</text>
+        <text class="ts" x="666" y="338">«Запустить тест.cmd», «Запустить все тесты.cmd»</text>
+        <text class="ts" x="666" y="356">тот же прогон, что у агента; пока он идёт,</text>
+        <text class="ts" x="666" y="374">агент заданий не берёт: на столе один прогон</text>
+
+        <!-- прогон -->
+        <rect class="bx" x="270" y="446" width="700" height="112" rx="6"/>
+        <text class="tb" x="286" y="470">Прогон</text>
+        <text class="tm" x="344" y="470">obs run · runner.py</text>
+        <text class="ts" x="954" y="470" text-anchor="end">тесты по одному, упавший не останавливает остальные</text>
+        <g>
+          <rect class="chip" x="286" y="484" width="120" height="58" rx="4"/><text class="t" x="346" y="508" text-anchor="middle">тест — свой</text><text class="t" x="346" y="524" text-anchor="middle">процесс pytest</text>
+          <rect class="chip" x="422" y="484" width="120" height="58" rx="4"/><text class="t" x="482" y="508" text-anchor="middle">сторож: лимит,</text><text class="t" x="482" y="524" text-anchor="middle">тишина, зависание</text>
+          <rect class="chip" x="558" y="484" width="120" height="58" rx="4"/><text class="t" x="618" y="508" text-anchor="middle">уборка, если</text><text class="t" x="618" y="524" text-anchor="middle">тест снят</text>
+          <rect class="chip" x="694" y="484" width="120" height="58" rx="4"/><text class="t" x="754" y="508" text-anchor="middle">итог по</text><text class="t" x="754" y="524" text-anchor="middle">реестру ошибок</text>
+          <rect class="chip" x="830" y="484" width="124" height="58" rx="4"/><text class="t" x="892" y="508" text-anchor="middle">архив .zip</text><text class="t" x="892" y="524" text-anchor="middle">в «Прогоны»</text>
+          <line class="ln" x1="406" y1="513" x2="420" y2="513" marker-end="url(#a1)"/>
+          <line class="ln" x1="542" y1="513" x2="556" y2="513" marker-end="url(#a1)"/>
+          <line class="ln" x1="678" y1="513" x2="692" y2="513" marker-end="url(#a1)"/>
+          <line class="ln" x1="814" y1="513" x2="828" y2="513" marker-end="url(#a1)"/>
+        </g>
+        <line class="ln" x1="350" y1="388" x2="350" y2="444" marker-end="url(#a1)"/>
+        <text class="ts" x="358" y="420">запускает прогон</text>
+        <line class="ln-weak" x1="560" y1="444" x2="560" y2="390" marker-end="url(#a1)"/>
+        <text class="ts" x="468" y="420">архив готов</text>
+        <line class="ln" x1="810" y1="388" x2="810" y2="444" marker-end="url(#a1)"/>
+        <text class="ts" x="818" y="420">obs run</text>
+
+        <!-- АБД и база -->
+        <rect class="bx" x="270" y="610" width="330" height="64" rx="6"/>
+        <text class="tb" x="286" y="636">АРМ: АБД «Орион Про»</text>
+        <text class="ts" x="286" y="656">окна Delphi; выбранная сборка из stand.json</text>
+        <rect class="bx" x="640" y="610" width="330" height="64" rx="6"/>
+        <text class="tb" x="656" y="636">PostgreSQL стенда</text>
+        <text class="ts" x="656" y="656">своя база; тесты трогают только свои записи</text>
+        <line class="ln" x1="346" y1="544" x2="346" y2="608" marker-end="url(#a1)"/>
+        <text class="ts" x="354" y="584">мышь и клавиатура</text>
+        <line class="ln" x1="600" y1="642" x2="638" y2="642" marker-end="url(#a1)"/>
+        <text class="ts" x="604" y="634">пишет</text>
+        <line class="ln" x1="700" y1="560" x2="700" y2="608" marker-end="url(#a1)"/>
+        <text class="ts" x="708" y="584">psql: сверка и подготовка данных</text>
+      </svg>
+      </div>
+      <figcaption>Сервер и стенд пока делят один компьютер, но разговаривают так, как будут разговаривать по сети: стенд всегда сам
+        обращается к серверу, входящих подключений к стенду нет. Номера ①–④ расшифрованы в таблице ниже.</figcaption>
+    </figure>
+
+    <div class="tbl">
+      <table>
+        <thead><tr><th>№</th><th>Запрос</th><th>Кто → кому</th><th>Что передаётся</th></tr></thead>
+        <tbody>
+          <tr><td class="n">①</td><td><code>POST /api/hello</code><br>раз в 5 с</td><td>агент → сервер</td>
+            <td>номер и имя стенда, состояние (свободен, идёт, пауза, занят ручным прогоном), текущий тест, сборка АРМ, установленные сборки,
+              отпечаток каталога тестов, отметка «требует внимания». Раз в час — список архивов, отправленных за 30 дней.</td></tr>
+          <tr><td class="n">②</td><td>ответ на ①</td><td>сервер → агент</td>
+            <td>задание (тесты, кто запустил), команда «пауза» или «сброс», выбранная на странице сборка, версия реестра, нужен ли каталог,
+              каких отправленных прогонов на сервере нет (после восстановления из копии — агент дошлёт).</td></tr>
+          <tr><td class="n">③</td><td><code>PUT /api/runs</code></td><td>агент → сервер</td>
+            <td>архив завершённого или оборванного прогона: факты <code>events.jsonl</code>, журналы, снимки, версии; пароли в журналах заменены на «***».
+              Ответ — «принят», «уже есть» или «отклонён». Повторная отправка ничего не меняет.</td></tr>
+          <tr><td class="n">④</td><td><code>GET /api/registry</code><br><code>POST /api/catalog</code></td><td>сервер ⇄ агент</td>
+            <td>копия реестра ошибок — чтобы итог на стенде считался тем же правилом, что на сервере; каталог тестов с метаданными
+              (<code>ABOUT</code>, <code>CASES</code>, <code>LEVEL</code>) — для страниц «Запуск» и «Покрытие».</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ───────────── 2. 10 ВМ ───────────── -->
+  <section>
+    <div class="eyebrow">Схема 2 · этапы 3а–6</div>
+    <h2>Когда стендов станет 10 ВМ и больше</h2>
+    <p>Обмен останется тем же — те же четыре запроса, только стендов много и сервер выбирает, кому отдать задание. Медью отмечено то,
+      чего сегодня нет.</p>
+    <div class="legend"><span><i class="lnow"></i>есть сейчас</span><span><i class="lnew"></i>появится</span><span><i class="lweak"></i>связь бывает недоступна</span></div>
+    <figure>
+      <div class="scroll">
+      <svg viewBox="0 0 1000 600" role="img" aria-label="Будущее: один сервер с очередью, пакетами и адаптерами Test IT, Redmine, TeamCity; к нему сами обращаются 10 ВМ из шаблона, ВМ с прибором и компьютеры коллег; у каждого стенда свой агент, своя база и эталон базы">
+        <defs>
+          <marker id="b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="head"/></marker>
+          <marker id="b2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="head-new"/></marker>
+        </defs>
+
+        <!-- слева -->
+        <rect class="bx" x="20" y="34" width="190" height="62" rx="5"/>
+        <text class="tb" x="36" y="60">Браузеры</text>
+        <text class="ts" x="36" y="80">до 10 пользователей</text>
+        <line class="ln" x1="210" y1="65" x2="258" y2="65" marker-end="url(#b1)"/>
+        <text class="ts" x="216" y="57">выбор</text>
+
+        <rect class="bx" x="20" y="134" width="190" height="62" rx="5"/>
+        <text class="tb" x="36" y="160">Git</text>
+        <text class="ts" x="36" y="180">код платформы и тестов</text>
+        <line class="ln-new" x1="210" y1="165" x2="258" y2="165" marker-end="url(#b2)"/>
+        <text class="ta" x="216" y="157">пакет</text>
+
+        <!-- сервер -->
+        <rect class="bx" x="260" y="20" width="480" height="206" rx="6"/>
+        <text class="tb" x="276" y="44">Сервер платформы</text>
+        <text class="ts" x="724" y="44" text-anchor="end">сначала у тестировщика, потом своя ВМ</text>
+        <rect class="chip" x="276" y="58" width="145" height="44" rx="4"/><text class="t" x="348" y="85" text-anchor="middle">Страница</text>
+        <rect class="chip-new" x="429" y="58" width="145" height="44" rx="4"/><text class="t" x="501" y="77" text-anchor="middle">Очередь: задание</text><text class="t" x="501" y="93" text-anchor="middle">подходящему стенду</text>
+        <rect class="chip-new" x="582" y="58" width="142" height="44" rx="4"/><text class="t" x="653" y="77" text-anchor="middle">Расписание и</text><text class="t" x="653" y="93" text-anchor="middle">запуск по сборке</text>
+        <rect class="chip" x="276" y="110" width="145" height="44" rx="4"/><text class="t" x="348" y="137" text-anchor="middle">История, статистика</text>
+        <rect class="chip" x="429" y="110" width="145" height="44" rx="4"/><text class="t" x="501" y="137" text-anchor="middle">Реестр ошибок</text>
+        <rect class="chip" x="582" y="110" width="142" height="44" rx="4"/><text class="t" x="653" y="137" text-anchor="middle">Покрытие</text>
+        <rect class="chip-new" x="276" y="162" width="220" height="48" rx="4"/><text class="t" x="386" y="182" text-anchor="middle">Пакеты версий: код + тесты</text><text class="ts" x="386" y="199" text-anchor="middle">доставка и откат на стенды</text>
+        <rect class="chip-new" x="504" y="162" width="220" height="48" rx="4"/><text class="t" x="614" y="182" text-anchor="middle">Адаптеры</text><text class="ts" x="614" y="199" text-anchor="middle">единственное место обмена с внешними</text>
+
+        <!-- внешние -->
+        <rect class="chip-new" x="790" y="22" width="190" height="56" rx="5"/>
+        <text class="tb" x="806" y="45">Test IT</text><text class="ts" x="806" y="64">кейсы → покрытие</text>
+        <rect class="chip-new" x="790" y="94" width="190" height="56" rx="5"/>
+        <text class="tb" x="806" y="117">Redmine</text><text class="ts" x="806" y="136">задачи для реестра ошибок</text>
+        <rect class="chip-new" x="790" y="166" width="190" height="56" rx="5"/>
+        <text class="tb" x="806" y="189">TeamCity</text><text class="ts" x="806" y="208">новая сборка → Smoke</text>
+        <path class="ln-new" d="M724,186 L760,186 L760,50 L788,50" marker-end="url(#b2)"/>
+        <line class="ln-new" x1="760" y1="122" x2="788" y2="122" marker-end="url(#b2)"/>
+        <line class="ln-new" x1="788" y1="204" x2="726" y2="204" marker-end="url(#b2)"/>
+
+        <!-- обмен сервер — стенды -->
+        <line class="ln" x1="300" y1="318" x2="300" y2="229" marker-end="url(#b1)"/>
+        <text class="ta" x="306" y="262">① на связи</text><text class="ta" x="306" y="278">③ архивы</text>
+        <line class="ln" x1="440" y1="228" x2="440" y2="317" marker-end="url(#b1)"/>
+        <text class="ta" x="446" y="262">② задание</text><text class="ta" x="446" y="278">④ реестр</text>
+        <line class="ln-new" x1="560" y1="228" x2="560" y2="317" marker-end="url(#b2)"/>
+        <text class="ta" x="566" y="270">пакет версии</text>
+        <line class="ln" x1="670" y1="228" x2="670" y2="317" marker-start="url(#b1)" marker-end="url(#b1)"/>
+        <path class="ln-weak" d="M720,228 L720,296 L890,296 L890,317" marker-start="url(#b1)" marker-end="url(#b1)"/>
+        <text class="ts" x="732" y="288">сеть пропала — архивы уйдут позже</text>
+
+        <!-- 10 ВМ -->
+        <rect class="encl" x="20" y="320" width="560" height="262" rx="8"/>
+        <text class="tb" x="36" y="344">ВМ 1 … ВМ 10 — клоны одного шаблона</text>
+        <g>
+          <rect class="chip-new" x="36" y="358" width="96" height="34" rx="4"/><text class="t" x="84" y="380" text-anchor="middle">ВМ 1</text>
+          <rect class="chip-new" x="142" y="358" width="96" height="34" rx="4"/><text class="t" x="190" y="380" text-anchor="middle">ВМ 2</text>
+          <rect class="chip-new" x="248" y="358" width="96" height="34" rx="4"/><text class="t" x="296" y="380" text-anchor="middle">ВМ 3</text>
+          <rect class="chip-new" x="354" y="358" width="96" height="34" rx="4"/><text class="t" x="402" y="380" text-anchor="middle">ВМ 4</text>
+          <rect class="chip-new" x="460" y="358" width="96" height="34" rx="4"/><text class="t" x="508" y="380" text-anchor="middle">ВМ 5</text>
+          <rect class="chip-new" x="36" y="400" width="96" height="34" rx="4"/><text class="t" x="84" y="422" text-anchor="middle">ВМ 6</text>
+          <rect class="chip-new" x="142" y="400" width="96" height="34" rx="4"/><text class="t" x="190" y="422" text-anchor="middle">ВМ 7</text>
+          <rect class="chip-new" x="248" y="400" width="96" height="34" rx="4"/><text class="t" x="296" y="422" text-anchor="middle">ВМ 8</text>
+          <rect class="chip-new" x="354" y="400" width="96" height="34" rx="4"/><text class="t" x="402" y="422" text-anchor="middle">ВМ 9</text>
+          <rect class="chip-new" x="460" y="400" width="96" height="34" rx="4"/><text class="t" x="508" y="422" text-anchor="middle">ВМ 10</text>
+        </g>
+        <text class="ts" x="36" y="460">в каждой ВМ:</text>
+        <rect class="chip" x="36" y="470" width="96" height="44" rx="4"/><text class="t" x="84" y="497" text-anchor="middle">агент</text>
+        <rect class="chip" x="142" y="470" width="96" height="44" rx="4"/><text class="t" x="190" y="497" text-anchor="middle">сторожа</text>
+        <rect class="chip" x="248" y="470" width="96" height="44" rx="4"/><text class="t" x="296" y="489" text-anchor="middle">библиотека</text><text class="t" x="296" y="505" text-anchor="middle">тестов</text>
+        <rect class="chip" x="354" y="470" width="96" height="44" rx="4"/><text class="t" x="402" y="489" text-anchor="middle">АРМ +</text><text class="t" x="402" y="505" text-anchor="middle">своя база</text>
+        <rect class="chip-new" x="460" y="470" width="96" height="44" rx="4"/><text class="t" x="508" y="489" text-anchor="middle">эталон</text><text class="t" x="508" y="505" text-anchor="middle">базы</text>
+        <text class="ts" x="36" y="540">автовход, без блокировки экрана и сна; агент стартует сам</text>
+        <text class="ts" x="36" y="558">после прогона агент возвращает базу к эталону: чистой или обновлённой с прошлой сборки</text>
+
+        <!-- ВМ с прибором -->
+        <rect class="chip-new" x="600" y="320" width="180" height="262" rx="6"/>
+        <text class="tb" x="616" y="344">ВМ с прибором</text>
+        <text class="ts" x="616" y="368">тот же агент и та же</text>
+        <text class="ts" x="616" y="384">библиотека</text>
+        <text class="ts" x="616" y="408">получает только тесты,</text>
+        <text class="ts" x="616" y="424">которым нужен прибор</text>
+        <text class="tm" x="616" y="440">(REQUIRES)</text>
+
+        <!-- коллега -->
+        <rect class="chip-new" x="800" y="320" width="180" height="262" rx="6"/>
+        <text class="tb" x="816" y="344">Компьютер коллеги</text>
+        <text class="ts" x="816" y="368">запускает тесты</text>
+        <text class="ts" x="816" y="384">как сегодня</text>
+        <text class="ts" x="816" y="408">пакет — с сервера,</text>
+        <text class="ts" x="816" y="424">GitLab не нужен</text>
+        <text class="ts" x="816" y="448">эталона нет — после</text>
+        <text class="ts" x="816" y="464">сбоя только уборка</text>
+        <text class="ts" x="816" y="480">своих записей</text>
+      </svg>
+      </div>
+      <figcaption>Стенды по-прежнему обращаются к серверу сами: сервер лишь решает, кому из свободных подходящих стендов отдать
+        задание. Тесты не знают, кто раздаёт задания, поэтому позже вместо нашего сервера можно поставить Jenkins или TeamCity, не трогая тесты.</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step now"><b>2 · сейчас</b><span>сервер, один агент, история, реестр и покрытие на странице</span></div>
+      <div class="step"><b>3а</b><span>шаблон ВМ, очередь по свойствам стендов, 1–2 ВМ, возврат базы к эталону</span></div>
+      <div class="step"><b>3б · идёт параллельно</b><span>перенос тестов «Звездочёта» по страницам АБД</span></div>
+      <div class="step"><b>3в</b><span>10 ВМ — когда полный прогон на 1–2 ВМ станет дольше часа</span></div>
+      <div class="step"><b>4</b><span>компьютеры коллег: пакет с сервера, обновление и откат, работа без сети</span></div>
+      <div class="step"><b>5–6</b><span>Test IT и Redmine; TeamCity запускает Smoke на новую сборку</span></div>
+    </div>
+  </section>
+
+  <!-- ───────────── 3. Слои ───────────── -->
+  <section>
+    <div class="eyebrow">Схема 3 · внутри стенда</div>
+    <h2>Слои библиотеки тестов</h2>
+    <p>Каждый слой вызывает только слои ниже. Тест описывает сценарий кейса и не знает, как устроено окно; окно не знает, как
+      устроена Windows. В правой колонке — путь одного действия нового теста допкодов: выбрать основной тип «Шаблон лица SB101».</p>
+
+    <div class="layers">
+      <div class="layer">
+        <div class="name"><h3>Тесты</h3><span class="size">tests/abd/ · 26 файлов<br>~4,5 тыс. строк</span></div>
+        <div>
+          <p class="rule">Сценарий кейса: номера кейсов, уровень, цепочка, ожидания, уборка своих записей. Окон не ищет, сам не щёлкает.</p>
+          <ul>
+            <li><code>cars/</code> — 5 тестов «Автомобилей»</li>
+            <li><code>persons/</code> — 20 тестов «Персонала»: статусы, поля, документы, фото, ключи, допкоды, ЧС, посетители, шаблоны</li>
+            <li><code>passwords/</code> — тест страницы «Пароли»</li>
+            <li>в начале каждого файла — <code>ABOUT</code>, <code>CASES</code>, <code>LEVEL</code>, <code>REQUIRES</code>, <code>TIMEOUT_MIN</code>, <code>AUTHOR</code></li>
+          </ul>
+        </div>
+        <div class="trace"><span>сценарий</span><code>keys.set_type('Шаблон лица SB101')</code><code>with keys.dop(): keys.visible_types()</code><code>check('…видно 3 типа', got == want)</code></div>
+      </div>
+      <div class="down">↓ вызывает</div>
+      <div class="layer">
+        <div class="name"><h3>Шаги</h3><span class="size">observatory/steps/<br>552 строки</span></div>
+        <div>
+          <p class="rule">То, что повторяется в разных тестах. Правка шага — в одном месте для всех тестов.</p>
+          <ul>
+            <li><code>abd.py</code> — окружение стенда, сотрудник для теста</li>
+            <li><code>cars.py</code> — машина: создать, привязать, удалить</li>
+            <li><code>keys.py</code> — выдать ключи разных типов и удалить по одному; одна логика для сотрудника и посетителя</li>
+          </ul>
+        </div>
+        <div class="trace"><span>в этом тесте шаг не нужен; другие тесты зовут, например,</span><code>give_keys(…, ['Proximity'])</code><code>remove_with_keys(persons, keys, pid, fio)</code></div>
+      </div>
+      <div class="down">↓ вызывает</div>
+      <div class="layer">
+        <div class="name"><h3>Страницы</h3><span class="size">observatory/pages/<br>2,7 тыс. строк</span></div>
+        <div>
+          <p class="rule">Экраны АРМ: где какое поле и кнопка и что значит действие. О тестах и сервере не знают.</p>
+          <ul>
+            <li><code>abd.py</code> — главное окно, переход по страницам, правка, сохранение, отмена</li>
+            <li><code>persons.py</code> — «Персонал»: создать, найти, править, удалить; фильтры, ЧС, архив</li>
+            <li><code>keys.py</code> — вкладка «Ключи»: тип, код, допкод, параметры ключа</li>
+            <li><code>documents.py</code>, <code>templates.py</code>, <code>passwords.py</code>, <code>cars.py</code>, <code>person_cars.py</code></li>
+          </ul>
+        </div>
+        <div class="trace"><span>находит «Тип пароля» в группе «Основной код» и выбирает пункт</span><code>Keys.set_type → choose(combo, name)</code><span>пункта нет в раскрытом списке — проверка называет, что видно</span></div>
+      </div>
+      <div class="down">↓ вызывает</div>
+      <div class="layer">
+        <div class="name"><h3>Элементы</h3><span class="size">observatory/elements/<br>543 строки</span></div>
+        <div>
+          <p class="rule">Общие приёмы для окон Delphi: формы, кнопки, диалоги, окна ошибок. Работают только через драйвер.</p>
+          <ul>
+            <li><code>delphi.py</code> — форма, кнопки по подписи, ответы на диалоги, окна ошибок</li>
+            <li><code>photo.py</code> — ряд кнопок фото и диалог «Открыть», общий для машины, сотрудника и шаблона</li>
+          </ul>
+        </div>
+        <div class="trace"><span>на «Отмене» в конце теста</span><code>form.answer_dialogs('Нет')</code><span>отвечает «Нет» на вопрос о несохранённом</span></div>
+      </div>
+      <div class="down">↓ вызывает</div>
+      <div class="layer">
+        <div class="name"><h3>Драйвер</h3><span class="size">observatory/driver/<br>1 тыс. строк</span></div>
+        <div>
+          <p class="rule">Единственное место, которое знает об операционной системе. Переход на Linux меняет драйвер, а не тесты.</p>
+          <ul>
+            <li><code>windows.py</code> — поиск окон, щелчок мышью, ввод, текст, раскрытые списки (pywinauto, win32)</li>
+            <li><code>system.py</code> — процессы, снимки экрана, «окно не отвечает», запущенная сборка АРМ</li>
+          </ul>
+        </div>
+        <div class="trace"><span>щелчок по стрелке списка, чтение раскрывшегося списка, щелчок по строке</span><code>click_combo_item(combo, item)</code><code>mouse.click(…)</code></div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="layer">
+        <div class="name"><h3>Проверки по базе</h3><span class="size">observatory/checks/ · 411 строк</span></div>
+        <ul>
+          <li><code>abd.py</code> — записи, журнал изменений, ключи <code>pmark</code>, справочники; только чтение</li>
+          <li><code>db.py</code> — запросы к базе стенда через psql из папки АРМ</li>
+        </ul>
+        <div class="trace"><code>db.keys(pid)</code><span>после «Отмены» ключей у человека нет</span></div>
+      </div>
+      <div class="layer">
+        <div class="name"><h3>Подготовка данных</h3><span class="size">observatory/data/ · 117 строк</span></div>
+        <ul>
+          <li><code>abd.py</code> — ФИО с меткой «Тест» или «Гость», значения полей, госномера, VIN</li>
+          <li>по метке тест узнаёт свои записи и удаляет только их</li>
+        </ul>
+        <div class="trace"><code>test_fio(db, set(), mark='Гость')</code></div>
+      </div>
+      <div class="layer">
+        <div class="name"><h3>Связка и платформа</h3><span class="size">conftest.py, plugin.py, runner.py</span></div>
+        <ul>
+          <li><code>tests/abd/conftest.py</code> собирает слои и отдаёт тесту готовые <code>abd</code>, <code>persons</code>, <code>keys</code>, <code>db</code>, <code>check</code></li>
+          <li><code>plugin.py</code> — проверки без остановки теста, «не выполнены условия», факты и снимок при сбое</li>
+          <li><code>tests/abd/cleanup.py</code> — уборка после снятого теста</li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="note">На 10 ВМ библиотека та же: на каждый стенд приходит одна и та же версия, а различаются только настройки стенда
+      (<code>stand.json</code>: имя, сборка, адрес сервера) и пароли в его окружении.</p>
+  </section>
+</div>
+</body>
+</html>
